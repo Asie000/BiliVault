@@ -1,0 +1,88 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f6f7f9; color: #18191c; font-size: 13px;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; background: #fb7299; color: #fff;
+}
+.brand { font-size: 16px; font-weight: 700; }
+.brand .sub { font-size: 11px; font-weight: 400; opacity: .9; margin-left: 4px; }
+#app { padding-bottom: 20px; }
+.topbar + * { margin-top: 10px; }
+.card {
+  margin: 10px 12px 0; background: #fff; border-radius: 10px; padding: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.section-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.small { font-size: 12px; }
+.muted { color: #61666d; }
+.row { display: flex; align-items: center; }
+.between { justify-content: space-between; }
+.gap8 { gap: 8px; }
+.mt8 { margin-top: 8px; }
+.flex1 { flex: 1; }
+.full { width: 100%; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }
+.badge.ok { background: #e6f7ef; color: #18a058; }
+.badge.err { background: #feecec; color: #d03050; }
+.badge.muted { background: rgba(255,255,255,0.25); color: #fff; }
+.badge.source { background: #eef2ff; color: #3b5bdb; margin-left: 6px; }
+
+.btn {
+  border: none; border-radius: 7px; padding: 8px 12px; font-size: 13px; cursor: pointer;
+  font-weight: 500; transition: filter .15s;
+}
+.btn:hover { filter: brightness(0.95); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.primary { background: #fb7299; color: #fff; }
+.btn.secondary { background: #eef1f6; color: #18191c; }
+.btn.ghost { background: #fff; border: 1px solid #e3e5e7; color: #18191c; }
+.btn.text { background: transparent; color: #fb7299; padding: 2px 4px; }
+.small-btn { padding: 5px 10px; font-size: 12px; }
+
+.current-video { font-weight: 600; line-height: 1.4; word-break: break-all; }
+.check-line { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.recog-row { margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.recog-row input[type="number"] {
+  width: 90px; border: 1px solid #e3e5e7; border-radius: 6px; padding: 4px 6px; font-size: 12px;
+}
+.field-label { display: block; font-size: 11px; color: #61666d; margin-top: 8px; margin-bottom: 4px; }
+input[type="text"], input[type="password"] {
+  width: 100%; border: 1px solid #e3e5e7; border-radius: 7px; padding: 7px 9px; font-size: 12px;
+  font-family: inherit; outline: none;
+}
+input[type="text"]:focus, input[type="password"]:focus { border-color: #fb7299; }
+textarea {
+  width: 100%; border: 1px solid #e3e5e7; border-radius: 7px; padding: 8px;
+  font-family: inherit; font-size: 12px; resize: vertical; outline: none;
+}
+textarea:focus { border-color: #fb7299; }
+
+.task-item {
+  padding: 8px; border-radius: 7px; border: 1px solid #f0f1f3; margin-bottom: 6px;
+  cursor: pointer;
+}
+.task-item:hover { background: #fafbfc; border-color: #e3e5e7; }
+.task-title { font-weight: 500; color: #18191c; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.task-meta { display: flex; justify-content: space-between; font-size: 11px; color: #61666d; margin-top: 4px; }
+.progress-track { height: 4px; background: #f0f1f3; border-radius: 2px; margin-top: 6px; overflow: hidden; }
+.progress-bar { height: 100%; background: #fb7299; transition: width .25s; }
+.progress-bar.done { background: #23c483; }
+.progress-bar.fail { background: #e34d59; }
+.status-completed { color: #18a058; }
+.status-failed { color: #d03050; }
+
+.transcript { max-height: 360px; overflow-y: auto; line-height: 1.6; }
+.para { margin-bottom: 12px; }
+.ts-link { color: #fb7299; text-decoration: none; font-weight: 600; font-family: Consolas, monospace; margin-right: 6px; }
+.ts-link:hover { text-decoration: underline; }
+.toast {
+  position: fixed; left: 12px; right: 12px; bottom: 14px; z-index: 100;
+  background: rgba(24,25,28,0.92); color: #fff; padding: 10px 12px; border-radius: 8px;
+  font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+.hidden { display: none; }

@@ -1,0 +1,15 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+aiosqlite>=0.20.0
+bilibili-api-python>=16.0.0
+yt-dlp>=2025.1.1
+faster-whisper>=1.1.0
+# Pin PyAV <14: PyAV >=14 removed `metadata_errors` kwarg used by faster-whisper
+av>=12,<14
+httpx>=0.27.0
+pydantic>=2.9.0
+pytest>=8.3.0
+pytest-asyncio>=0.24.0
+# Note: for CPU-only transcription this file is sufficient (ctranslate2 uses CPU int8).
+# For NVIDIA CUDA 12 GPU acceleration, also install requirements-gpu.txt (or install
+# nvidia-cublas-cu12 / nvidia-cudnn-cu12 separately).

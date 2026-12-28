@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "BiliVault - B站字幕提取与归档",
+  "version": "1.0.0",
+  "description": "一键提取 B 站字幕（官方/AI 字幕优先，本地 Whisper 兜底），支持 Cookie 同步、字幕预览与本地 ZIP 归档。",
+  "permissions": ["cookies", "storage", "sidePanel", "tabs"],
+  "host_permissions": [
+    "*://*.bilibili.com/*",
+    "*://*.b23.tv/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "打开 BiliVault 字幕面板",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.bilibili.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

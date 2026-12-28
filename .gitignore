@@ -1,0 +1,26 @@
+# Data & local state
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node / Frontend / Extension
+node_modules/
+extension/dist/
+web/dist/
+*.tsbuildinfo
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# WorkBuddy local workspace state
+.workbuddy/

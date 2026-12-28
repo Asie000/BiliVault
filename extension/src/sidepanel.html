@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BiliVault 字幕助手</title>
+    <link rel="stylesheet" href="./sidepanel.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">BiliVault <span class="sub">字幕归档</span></div>
+        <span id="statusBadge" class="badge muted">检测中…</span>
+      </header>
+
+      <section class="card account-card">
+        <div id="loginInfo" class="muted small">正在检查登录态…</div>
+        <div class="row gap8 mt8">
+          <button id="btnSyncCookie" class="btn ghost small-btn">同步 Cookie</button>
+          <button id="btnOpenWeb" class="btn ghost small-btn">Web 后台</button>
+          <button id="btnToggleSettings" class="btn ghost small-btn">连接设置</button>
+        </div>
+      </section>
+
+      <section class="card hidden" id="settingsCard">
+        <div class="section-title">本地服务连接设置</div>
+        <label class="field-label" for="cfgApiBase">后端 API 地址</label>
+        <input id="cfgApiBase" type="text" placeholder="http://127.0.0.1:8765" />
+        <label class="field-label" for="cfgWebUrl">Web 管理后台地址</label>
+        <input id="cfgWebUrl" type="text" placeholder="http://localhost:5173" />
+        <label class="field-label" for="cfgApiToken">API 访问令牌（Token）</label>
+        <input id="cfgApiToken" type="password" placeholder="粘贴 data/api_token.txt 内容" />
+        <div class="small muted mt8" style="line-height:1.5;">
+          Token 由后端首次启动自动生成，保存在项目目录 <code>data/api_token.txt</code>（或查看后端控制台输出）。
+        </div>
+        <div class="row gap8 mt8">
+          <button id="btnSaveSettings" class="btn primary flex1">保存设置</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <button id="btnRecognizeCurrent" class="btn primary full">获取当前链接并识别</button>
+        <div class="small muted mt8">先识别当前网页类型并展示详情，确认无误后再决定是否加入提取队列。</div>
+      </section>
+
+      <section class="card hidden" id="recogCard" style="border: 2px solid #fb7299;">
+        <div class="row between">
+          <div class="section-title" style="margin-bottom:0;">链接识别结果</div>
+          <span id="recogTypeBadge" class="badge source">识别中</span>
+        </div>
+        <div id="recogDetail" class="small mt8" style="word-break: break-all; line-height: 1.5;"></div>
+        <div id="recogOptions" class="mt8"></div>
+        <label class="check-line small muted mt8">
+          <input id="chkRecogAsr" type="checkbox" checked /> 无字幕时使用本地 Whisper 转写
+        </label>
+        <div class="row gap8 mt8">
+          <button id="btnConfirmEnQueue" class="btn primary flex1">确认加入队列</button>
+          <button id="btnCancelRecog" class="btn ghost flex1">取消</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">当前标签页视频</div>
+        <div id="currentVideo" class="current-video small">正在读取标签页…</div>
+        <label class="check-line small muted">
+          <input id="chkAsr" type="checkbox" checked /> 无字幕时使用本地 Whisper 转写
+        </label>
+        <div class="row gap8 mt8">
+          <button id="btnExtractAll" class="btn secondary flex1">当前视频 / 主页…</button>
+          <button id="btnExtractPage" class="btn secondary flex1">仅当前分P…</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">批量提交（BV / 视频 / UP主主页 / 收藏夹 / 合集链接）</div>
+        <textarea id="batchInput" rows="3" placeholder="每行一个链接或 BV 号，支持收藏夹与合集链接"></textarea>
+        <button id="btnSubmitBatch" class="btn secondary full mt8">提交到队列</button>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <section class="card">
+        <div class="row between">
+          <div class="section-title">任务队列</div>
+          <button id="btnRefreshTasks" class="btn text small-btn">刷新</button>
+        </div>
+        <div id="taskList" class="task-list small muted">暂无任务</div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">字幕预览 <span id="previewSource" class="badge source hidden"></span></div>
+        <div id="previewMeta" class="small muted"></div>
+        <div id="transcript" class="transcript small muted">点击已完成任务查看字幕内容</div>
+      </section>
+    </div>
+    <script type="module" src="./sidepanel.ts"></script>
+  </body>
+</html>

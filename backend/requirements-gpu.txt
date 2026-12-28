@@ -1,0 +1,6 @@
+# Install CPU/base dependencies plus NVIDIA CUDA 12 runtime libraries for ctranslate2 / faster-whisper.
+# Usage: pip install -r requirements-gpu.txt
+-r requirements.txt
+nvidia-cublas-cu12>=12.3.0; platform_system == "Windows" or platform_system == "Linux"
+nvidia-cudnn-cu12>=9.1.0; platform_system == "Windows" or platform_system == "Linux"
+nvidia-cuda-nvrtc-cu12>=12.3.0; platform_system == "Windows" or platform_system == "Linux"
