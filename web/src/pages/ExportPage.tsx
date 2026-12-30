@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, FileArchive, FolderDown, RefreshCw } from 'lucide-react';
+import { Download, FileArchive, FolderDown, RefreshCw, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -162,6 +162,21 @@ export default function ExportPage({ videosVersion = 0 }: { videosVersion?: numb
                     <a href={withTokenParam(a.download_url)} download={a.filename}>
                       <Button size="sm" variant="outline">下载</Button>
                     </a>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      onClick={async () => {
+                        try {
+                          await api(`/api/exports/${encodeURIComponent(a.filename)}`, { method: 'DELETE' });
+                          setArchives((prev) => prev.filter((x) => x.filename !== a.filename));
+                        } catch (e: any) {
+                          setError(e.message || '删除归档失败');
+                        }
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" /> 删除
+                    </Button>
                   </div>
                 </div>
               ))}

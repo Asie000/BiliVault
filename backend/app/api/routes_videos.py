@@ -54,9 +54,20 @@ async def delete_video(bvid: str):
     return {"ok": True}
 
 
+@router.get("/stats")
+async def get_stats():
+    return await db.get_library_stats()
+
+
 @router.get("/search")
-async def search(q: str = Query(..., min_length=1), limit: int = Query(default=50, ge=1, le=200)):
-    return {"query": q, "results": await db.search_subtitles(q, limit=limit)}
+async def search(
+    q: str = Query(..., min_length=1),
+    limit: int = Query(default=50, ge=1, le=200),
+    uploader: str | None = Query(default=None),
+    source: str | None = Query(default=None),
+):
+    results = await db.search_subtitles(q, limit=limit, uploader=uploader, source=source)
+    return {"query": q, "uploader": uploader, "source": source, "results": results}
 
 
 @router.post("/exports/zip")
@@ -85,6 +96,18 @@ async def download_zip(filename: str):
     if not path.exists():
         raise HTTPException(status_code=404, detail="文件不存在")
     return FileResponse(str(path), media_type="application/zip", filename=safe)
+
+
+@router.delete("/exports/{filename}")
+async def delete_export(filename: str):
+    safe = Path(filename).name
+    if safe != filename or not safe.endswith(".zip"):
+        raise HTTPException(status_code=400, detail="非法文件名")
+    path = EXPORT_DIR / safe
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="文件不存在")
+    path.unlink()
+    return {"ok": True, "filename": safe}
 
 
 @router.get("/exports")

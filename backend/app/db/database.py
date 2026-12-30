@@ -472,7 +472,8 @@ def _find_match_time(raw_json: str | None, terms: list[str]) -> float | None:
     return None
 
 
-async def search_subtitles(q: str, limit: int = 50) -> list[dict[str, Any]]:
+async def search_subtitles(q: str, limit: int = 50, uploader: str | None = None, source: str | None = None) -> list[dict[str, Any]]:
+    fetch_limit = max(limit, min(limit * 4, 200)) if (uploader or source) else limit
     terms = [t.strip() for t in re.split(r"\s+", q.strip()) if t.strip()]
     results: list[dict[str, Any]] = []
     seen: set[tuple[str, int]] = set()
@@ -494,7 +495,7 @@ async def search_subtitles(q: str, limit: int = 50) -> list[dict[str, Any]]:
                     WHERE subtitles_fts MATCH ?
                     ORDER BY bm25(subtitles_fts) LIMIT ?
                     """,
-                    (fts_query, limit),
+                    (fts_query, fetch_limit),
                 )
                 for r in await cur.fetchall():
                     d = dict(r)
@@ -511,7 +512,7 @@ async def search_subtitles(q: str, limit: int = 50) -> list[dict[str, Any]]:
     # Short terms (1-2 chars, e.g. Chinese words): trigram MATCH requires >=3 chars, but
     # column-qualified LIKE on the trigram FTS5 table uses the trigram index (no episodes table scan).
     short_terms = [t for t in terms if len(t) < 3]
-    if short_terms and len(results) < limit:
+    if short_terms and len(results) < fetch_limit:
         async with get_db() as db:
             clauses: list[str] = []
             params: list[Any] = []
@@ -525,7 +526,7 @@ async def search_subtitles(q: str, limit: int = 50) -> list[dict[str, Any]]:
                 long_q = " AND ".join('"' + t.replace('"', '""') + '"' for t in long_terms)
                 where_extra = " AND subtitles_fts MATCH ?"
                 params.append(long_q)
-            params.append(limit * 2)
+            params.append(fetch_limit * 2)
             try:
                 cur = await db.execute(
                     f"""
@@ -555,19 +556,19 @@ async def search_subtitles(q: str, limit: int = 50) -> list[dict[str, Any]]:
                         f"&t={int(d['jump_seconds'])}" if d["jump_seconds"] is not None else ""
                     )
                     results.append(d)
-                    if len(results) >= limit:
+                    if len(results) >= fetch_limit:
                         break
             except aiosqlite.OperationalError:
                 pass
 
     # Last-resort fallback on episodes table (only if FTS path failed and we have few results)
-    if len(results) < limit and not use_fts and not short_terms:
+    if len(results) < fetch_limit and not use_fts and not short_terms:
         async with get_db() as db:
             where = " AND ".join(["(e.merged_text LIKE ? OR v.title LIKE ?)"] * len(terms))
             params: list[Any] = []
             for t in terms:
                 params.extend([f"%{t}%", f"%{t}%"])
-            params.append(limit * 2)
+            params.append(fetch_limit * 2)
             cur = await db.execute(
                 f"""
                 SELECT v.bvid, e.cid, v.title, v.uploader_name, v.cover_url, v.duration,
@@ -589,7 +590,71 @@ async def search_subtitles(q: str, limit: int = 50) -> list[dict[str, Any]]:
                     f"&t={int(d['jump_seconds'])}" if d["jump_seconds"] is not None else ""
                 )
                 results.append(d)
-                if len(results) >= limit:
+                if len(results) >= fetch_limit:
                     break
 
+    if uploader and uploader.strip():
+        up_kw = uploader.strip().lower()
+        results = [r for r in results if up_kw in (r.get("uploader_name") or "").lower()]
+    if source and source.strip():
+        src_val = source.strip()
+        results = [r for r in results if (r.get("subtitle_source") or "none") == src_val]
     return results[:limit]
+
+
+async def get_library_stats() -> dict[str, Any]:
+    async with get_db() as db:
+        cur = await db.execute(
+            """
+            SELECT COUNT(*) AS video_count,
+                   COALESCE(SUM(duration), 0) AS total_duration_sec
+            FROM videos
+            """
+        )
+        vrow = await cur.fetchone()
+        cur = await db.execute(
+            """
+            SELECT COUNT(*) AS episode_count,
+                   SUM(CASE WHEN merged_text IS NOT NULL AND merged_text != '' THEN 1 ELSE 0 END) AS subtitle_episode_count,
+                   COALESCE(SUM(LENGTH(COALESCE(merged_text, ''))), 0) AS total_chars
+            FROM episodes
+            """
+        )
+        erow = await cur.fetchone()
+        cur = await db.execute(
+            """
+            SELECT COALESCE(subtitle_source, 'none') AS source, COUNT(*) AS count
+            FROM episodes
+            GROUP BY COALESCE(subtitle_source, 'none')
+            ORDER BY count DESC
+            """
+        )
+        by_source = {r["source"]: r["count"] for r in await cur.fetchall()}
+        cur = await db.execute(
+            """
+            SELECT COALESCE(NULLIF(uploader_name, ''), '未知UP主') AS uploader_name, COUNT(*) AS count
+            FROM videos
+            GROUP BY COALESCE(NULLIF(uploader_name, ''), '未知UP主')
+            ORDER BY count DESC
+            LIMIT 5
+            """
+        )
+        top_uploaders = [{"name": r["uploader_name"], "count": r["count"]} for r in await cur.fetchall()]
+        cur = await db.execute(
+            """
+            SELECT status, COUNT(*) AS count
+            FROM tasks
+            GROUP BY status
+            """
+        )
+        tasks_by_status = {r["status"]: r["count"] for r in await cur.fetchall()}
+        return {
+            "video_count": vrow["video_count"] or 0,
+            "episode_count": erow["episode_count"] or 0,
+            "subtitle_episode_count": erow["subtitle_episode_count"] or 0,
+            "total_duration_sec": vrow["total_duration_sec"] or 0,
+            "total_chars": erow["total_chars"] or 0,
+            "by_source": by_source,
+            "top_uploaders": top_uploaders,
+            "tasks_by_status": tasks_by_status,
+        }

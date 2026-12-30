@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { RefreshCw, RotateCcw, Trash2, Play, Plus, Radio, Users, X, Filter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { api } from '@/api';
-import type { BatchItem, TaskItem } from '@/types';
+import type { BatchItem, LibraryStats, TaskItem } from '@/types';
 
 const STATUS_MAP: Record<string, { label: string; variant: any }> = {
   pending: { label: '排队中', variant: 'secondary' },
@@ -26,11 +26,17 @@ interface Props {
   tasks: TaskItem[];
   batches: BatchItem[];
   sseConnected: boolean;
+  videosVersion?: number;
   onRefresh: () => void;
   onViewVideo: (bvid: string) => void;
 }
 
-export default function TasksPage({ tasks, batches, sseConnected, onRefresh, onViewVideo }: Props) {
+export default function TasksPage({ tasks, batches, sseConnected, videosVersion = 0, onRefresh, onViewVideo }: Props) {
+  const [stats, setStats] = useState<LibraryStats | null>(null);
+
+  useEffect(() => {
+    api<LibraryStats>('/api/stats').then(setStats).catch(() => {});
+  }, [videosVersion, tasks.length]);
   const [input, setInput] = useState('');
   const [asrFallback, setAsrFallback] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -138,8 +144,39 @@ export default function TasksPage({ tasks, batches, sseConnected, onRefresh, onV
   const cancelBatch = async (batchId: string) =>
     runOp(() => api(`/api/batches/${encodeURIComponent(batchId)}/cancel`, { method: 'POST' }), '取消批量展开失败');
 
+  const formatHours = (sec: number) => (sec >= 3600 ? `${(sec / 3600).toFixed(1)}h` : `${Math.round(sec / 60)}m`);
+  const formatChars = (n: number) => (n >= 10000 ? `${(n / 10000).toFixed(1)}万` : String(n));
+
   return (
     <div className="space-y-6">
+      {stats && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <Card>
+            <CardContent className="p-4">
+              <div className="text-xs text-muted-foreground">已归档视频</div>
+              <div className="text-2xl font-bold mt-1">{stats.video_count}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="text-xs text-muted-foreground">字幕分 P</div>
+              <div className="text-2xl font-bold mt-1">{stats.subtitle_episode_count} / {stats.episode_count}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="text-xs text-muted-foreground">累计字幕字数</div>
+              <div className="text-2xl font-bold mt-1">{formatChars(stats.total_chars)}</div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardContent className="p-4">
+              <div className="text-xs text-muted-foreground">覆盖视频时长</div>
+              <div className="text-2xl font-bold mt-1">{formatHours(stats.total_duration_sec)}</div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
       {batches.length > 0 && (
         <div className="space-y-3">
           {batches.slice(0, 4).map((b) => (

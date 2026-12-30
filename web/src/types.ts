@@ -78,6 +78,17 @@ export interface SearchResult {
   jump_url: string;
 }
 
+export interface LibraryStats {
+  video_count: number;
+  episode_count: number;
+  subtitle_episode_count: number;
+  total_duration_sec: number;
+  total_chars: number;
+  by_source: Record<string, number>;
+  top_uploaders: { name: string; count: number }[];
+  tasks_by_status: Record<string, number>;
+}
+
 export interface ExportItem {
   filename: string;
   size: number;

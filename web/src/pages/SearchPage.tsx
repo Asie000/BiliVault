@@ -14,6 +14,8 @@ interface Props {
 
 export default function SearchPage({ onOpenInReader }: Props) {
   const [q, setQ] = useState('');
+  const [uploader, setUploader] = useState('');
+  const [source, setSource] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -25,7 +27,10 @@ export default function SearchPage({ onOpenInReader }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await api(`/api/search?q=${encodeURIComponent(q.trim())}`);
+      const params = new URLSearchParams({ q: q.trim() });
+      if (uploader.trim()) params.set('uploader', uploader.trim());
+      if (source) params.set('source', source);
+      const res = await api(`/api/search?${params.toString()}`);
       setResults(res.results || []);
       setSearched(true);
     } catch (err: any) {
@@ -43,11 +48,31 @@ export default function SearchPage({ onOpenInReader }: Props) {
           <CardDescription>搜索已提取字幕的标题、UP 主或字幕正文，直接跳转到对应时间点。</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={runSearch} className="flex gap-3">
-            <Input placeholder="输入关键词，如：神经网络、财报分析、开箱…" value={q} onChange={(e) => setQ(e.target.value)} />
-            <Button type="submit" disabled={loading} className="shrink-0">
-              <Search /> {loading ? '搜索中…' : '搜索'}
-            </Button>
+          <form onSubmit={runSearch} className="space-y-3">
+            <div className="flex gap-3">
+              <Input placeholder="输入关键词，如：神经网络、财报分析、开箱…" value={q} onChange={(e) => setQ(e.target.value)} />
+              <Button type="submit" disabled={loading} className="shrink-0">
+                <Search /> {loading ? '搜索中…' : '搜索'}
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Input
+                className="sm:w-56"
+                placeholder="按 UP 主筛选（可选）"
+                value={uploader}
+                onChange={(e) => setUploader(e.target.value)}
+              />
+              <select
+                className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+              >
+                <option value="">全部字幕来源</option>
+                <option value="bilibili_api">官方字幕</option>
+                <option value="ai_subtitle">AI 字幕</option>
+                <option value="local_asr">Whisper 转写</option>
+              </select>
+            </div>
           </form>
           {error && <p className="text-sm text-red-500 mt-3">{error}</p>}
         </CardContent>

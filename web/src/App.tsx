@@ -212,6 +212,7 @@ export default function App() {
             tasks={tasks}
             batches={batches}
             sseConnected={sseConnected}
+            videosVersion={videosVersion}
             onRefresh={() => { refreshTasks(); refreshBatches(); }}
             onViewVideo={openInReader}
           />
